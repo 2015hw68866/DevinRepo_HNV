@@ -1,8 +1,18 @@
 # Calculator App
 
-A simple command-line calculator written in Python. Supports `+`, `-`, `*`, `/`.
+A simple calculator written in Python. Supports `+`, `-`, `*`, `/`.
+Available as a web UI or a command-line app.
 
-## Usage
+## Web UI
+
+```bash
+python3 app.py
+```
+
+Then open http://127.0.0.1:8000 in your browser. Click the buttons or use
+your keyboard (`0-9`, `+ - * /`, `Enter` for `=`, `Backspace`, `Esc` to clear).
+
+## Command line
 
 ```bash
 python3 calculator.py

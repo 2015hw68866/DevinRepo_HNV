@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: system-ui, sans-serif;
+    background: #1e1f24;
+    color: #eee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .calc {
+    background: #2a2c33;
+    border-radius: 16px;
+    padding: 20px;
+    width: 300px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  }
+  #display {
+    background: #17181c;
+    border-radius: 10px;
+    padding: 18px 14px;
+    font-size: 2rem;
+    text-align: right;
+    min-height: 64px;
+    overflow-x: auto;
+    white-space: nowrap;
+    margin-bottom: 14px;
+  }
+  #display.error { color: #ff6b6b; font-size: 1.1rem; }
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  button {
+    border: none;
+    border-radius: 10px;
+    padding: 18px 0;
+    font-size: 1.25rem;
+    cursor: pointer;
+    background: #3a3d46;
+    color: #eee;
+    transition: filter .1s;
+  }
+  button:hover { filter: brightness(1.25); }
+  button:active { filter: brightness(1.5); }
+  button.op { background: #4a6fa5; }
+  button.eq { background: #2f9e6e; grid-column: span 2; }
+  button.clear { background: #b3543f; }
+</style>
+</head>
+<body>
+  <div class="calc">
+    <div id="display">0</div>
+    <div class="keys">
+      <button class="clear" data-action="clear">C</button>
+      <button data-action="back">⌫</button>
+      <button class="op" data-op="/">÷</button>
+      <button class="op" data-op="*">×</button>
+
+      <button data-digit="7">7</button>
+      <button data-digit="8">8</button>
+      <button data-digit="9">9</button>
+      <button class="op" data-op="-">−</button>
+
+      <button data-digit="4">4</button>
+      <button data-digit="5">5</button>
+      <button data-digit="6">6</button>
+      <button class="op" data-op="+">+</button>
+
+      <button data-digit="1">1</button>
+      <button data-digit="2">2</button>
+      <button data-digit="3">3</button>
+      <button class="eq" data-action="equals">=</button>
+
+      <button data-digit="0">0</button>
+      <button data-digit=".">.</button>
+    </div>
+  </div>
+
+<script>
+const display = document.getElementById("display");
+let expression = "";
+let justEvaluated = false;
+
+function render(text) {
+  display.classList.remove("error");
+  display.textContent = text || "0";
+}
+
+function showError(msg) {
+  display.classList.add("error");
+  display.textContent = msg;
+}
+
+async function evaluate() {
+  const res = await fetch("/api/calculate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ expression }),
+  });
+  const data = await res.json();
+  if (data.error) {
+    showError(data.error);
+  } else {
+    expression = String(data.result);
+    render(expression);
+  }
+  justEvaluated = true;
+}
+
+document.querySelector(".keys").addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  const { digit, op, action } = btn.dataset;
+
+  if (action === "clear") {
+    expression = "";
+    render(expression);
+    return;
+  }
+  if (action === "back") {
+    expression = expression.trimEnd().replace(/[+\-*/]\s*$|\d*\.?\d*$/, "");
+    render(expression);
+    return;
+  }
+  if (action === "equals") {
+    if (expression.trim()) evaluate();
+    return;
+  }
+  if (justEvaluated && digit) {
+    expression = "";
+    justEvaluated = false;
+  }
+  expression += digit ? digit : ` ${op} `;
+  render(expression);
+});
+
+document.addEventListener("keydown", (e) => {
+  const map = { Enter: "equals", Backspace: "back", Escape: "clear" };
+  if (map[e.key]) {
+    document.querySelector(`[data-action="${map[e.key]}"]`).click();
+  } else if (/^[0-9.]$/.test(e.key)) {
+    document.querySelector(`[data-digit="${e.key}"]`).click();
+  } else if (/^[+\-*/]$/.test(e.key)) {
+    document.querySelector(`[data-op="${e.key}"]`).click();
+  }
+});
+</script>
+</body>
+</html>
