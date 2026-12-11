@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Admin - My App{% endblock %}
+{% block content %}
+    <h1>Admin</h1>
+    <p>Registered users:</p>
+    <table>
+        <tr><th>ID</th><th>Username</th></tr>
+        {% for user in users %}
+            <tr><td>{{ user.id }}</td><td>{{ user.username }}</td></tr>
+        {% endfor %}
+    </table>
+{% endblock %}

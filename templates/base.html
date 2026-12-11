@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}My App{% endblock %}</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; background: #f0f2f5; }
+        nav { background: #1877f2; padding: 1rem 2rem; display: flex; align-items: center; gap: .5rem; }
+        nav .brand { color: #fff; font-weight: bold; margin-right: 1rem; }
+        nav a { color: #fff; text-decoration: none; padding: .4rem .9rem; border-radius: 4px; }
+        nav a:hover, nav a.active { background: rgba(255,255,255,.25); }
+        nav .logout { margin-left: auto; }
+        main { max-width: 640px; margin: 3rem auto; background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+        .flash { color: #c00; margin-bottom: .8rem; font-size: .9rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+    <nav>
+        <span class="brand">My App</span>
+        <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}class="active"{% endif %}>Home</a>
+        <a href="{{ url_for('sales') }}" {% if request.endpoint == 'sales' %}class="active"{% endif %}>Sales</a>
+        <a href="{{ url_for('service') }}" {% if request.endpoint == 'service' %}class="active"{% endif %}>Service</a>
+        <a href="{{ url_for('admin') }}" {% if request.endpoint == 'admin' %}class="active"{% endif %}>Admin</a>
+        <a class="logout" href="{{ url_for('logout') }}">Log out</a>
+    </nav>
+    <main>
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

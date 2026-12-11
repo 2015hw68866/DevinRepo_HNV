@@ -104,6 +104,28 @@ def register():
     return render_template("register.html")
 
 
+@app.route("/sales")
+@login_required
+def sales():
+    return render_template("sales.html")
+
+
+@app.route("/service")
+@login_required
+def service():
+    return render_template("service.html")
+
+
+@app.route("/admin")
+@login_required
+def admin():
+    if session.get("username") != "admin":
+        flash("The admin page is restricted to the admin user")
+        return redirect(url_for("home"))
+    users = get_db().execute("SELECT id, username FROM users").fetchall()
+    return render_template("admin.html", users=users)
+
+
 @app.route("/logout")
 def logout():
     session.clear()
