@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Home</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; background: #f0f2f5; }
+        nav { background: #1877f2; color: #fff; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        nav a { color: #fff; text-decoration: none; background: rgba(255,255,255,.2); padding: .4rem .9rem; border-radius: 4px; }
+        main { max-width: 640px; margin: 3rem auto; background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+    </style>
+</head>
+<body>
+    <nav>
+        <strong>My App</strong>
+        <a href="{{ url_for('logout') }}">Log out</a>
+    </nav>
+    <main>
+        <h1>Welcome, {{ username }}!</h1>
+        <p>You are logged in. This is the home page.</p>
+    </main>
+</body>
+</html>
